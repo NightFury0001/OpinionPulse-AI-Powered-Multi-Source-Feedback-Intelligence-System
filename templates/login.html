@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Login | AI Business Analyst{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-art"><div class="orb orb-one"></div><div class="orb orb-two"></div>
+    <div class="art-content"><div class="brand-mark">✦</div><p class="eyebrow">TURN FEEDBACK INTO ACTION</p><h1>Understand your<br>customers better.</h1><p>Analyse product reviews, discover pain points, and make smarter business decisions.</p>
+      <div class="mini-stats"><div><strong>Sentiment</strong><span>Positive / Negative</span></div><div><strong>Insights</strong><span>Feature-level</span></div></div>
+    </div>
+  </div>
+  <div class="auth-form"><div class="form-inner"><div class="mobile-brand">✦ AI Business Analyst</div><p class="eyebrow">WELCOME BACK</p><h2>Sign in to your account</h2><p class="muted">Use your company account to continue.</p>
+    <form method="post"><label>Company email</label><input type="email" name="email" placeholder="you@company.com" required>
+      <label>Password</label><input type="password" name="password" placeholder="Enter your password" required>
+      <button class="btn primary full" type="submit">Sign in <span>→</span></button></form>
+    <p class="switch-auth">New to the platform? <a href="{{ url_for('register') }}">Create an account</a></p>
+  </div></div>
+</section>
+{% endblock %}

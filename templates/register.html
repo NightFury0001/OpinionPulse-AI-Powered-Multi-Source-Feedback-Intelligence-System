@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Register | AI Business Analyst{% endblock %}
+{% block content %}
+<section class="auth-shell register-shell">
+  <div class="auth-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-content"><div class="brand-mark">✦</div><p class="eyebrow">YOUR INSIGHTS WORKSPACE</p><h1>Make every review<br>count.</h1><p>Create your company workspace and start turning customer feedback into product improvements.</p><div class="mini-stats"><div><strong>One view</strong><span>All review sources</span></div><div><strong>Clear actions</strong><span>Data-led suggestions</span></div></div></div></div>
+  <div class="auth-form"><div class="form-inner"><div class="mobile-brand">✦ AI Business Analyst</div><p class="eyebrow">GET STARTED</p><h2>Create your account</h2><p class="muted">A few details to set up your workspace.</p>
+    <form method="post"><label>Full name *</label><input name="full_name" placeholder="Your name" required>
+      <label>Company name *</label><input name="company_name" placeholder="Your company" required>
+      <label>Company email *</label><input type="email" name="email" placeholder="you@company.com" required>
+      <label>Job title</label><input name="job_title" placeholder="e.g. Product Analyst">
+      <label>Password *</label><input type="password" name="password" minlength="6" placeholder="At least 6 characters" required>
+      <button class="btn primary full" type="submit">Create account <span>→</span></button></form>
+    <p class="switch-auth">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div></div>
+</section>
+{% endblock %}

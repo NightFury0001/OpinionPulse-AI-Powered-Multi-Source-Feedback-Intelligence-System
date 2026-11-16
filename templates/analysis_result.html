@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Analysis Results | AI Business Analyst{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('analyser') }}">Product analyser</a> / Results</div><div class="result-title"><div><p class="eyebrow">ANALYSIS COMPLETE</p><h1>{{ product.name }}</h1><p class="muted">Aspect-based sentiment analysis from customer reviews stored in your database.</p></div><a class="btn secondary" href="{{ url_for('analyser') }}">Analyse another</a></div>
+<div class="stat-grid compact"><div class="stat-card"><div class="stat-icon purple">☷</div><div><span>Total reviews processed</span><strong>{{ totals.values()|sum }}</strong><small>Scheduled one by one</small></div></div><div class="stat-card"><div class="stat-icon green">＋</div><div><span>Positive reviews</span><strong>{{ totals.get('positive',0) }}</strong><small>Favourable feedback</small></div></div><div class="stat-card"><div class="stat-icon red">−</div><div><span>Negative reviews</span><strong>{{ totals.get('negative',0) }}</strong><small>Potential pain points</small></div></div></div>
+<div class="panel chart-panel"><div class="section-heading"><div><h2>Sentiment by product feature</h2><p class="muted">Bar length represents review count; green = positive and red = negative.</p></div></div><div class="chart-area"><canvas id="sentimentChart"></canvas></div></div>
+<div class="panel recommendation"><div class="recommendation-icon">✦</div><div><p class="eyebrow">AI BUSINESS SUGGESTION</p><h2>Recommended next step</h2><p>{{ suggestion }}</p></div></div>
+<div class="panel"><div class="section-heading"><div><h2>Feature breakdown</h2><p class="muted">Features are detected automatically from review text; one review can contribute to multiple aspects.</p></div></div><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Positive</th><th>Negative</th><th>Neutral</th></tr></thead><tbody>{% for f in features %}<tr><td><strong>{{ f.feature }}</strong></td><td><span class="count positive">{{ f.positive }}</span></td><td><span class="count negative">{{ f.negative }}</span></td><td><span class="count neutral">{{ f.neutral }}</span></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="panel"><div class="section-heading"><div><h2>Detected aspects and evidence</h2><p class="muted">Each row shows a product aspect found in a review and the text used to score it.</p></div></div><div class="table-wrap"><table><thead><tr><th>Review order</th><th>Aspect</th><th>Sentiment</th><th>Confidence</th><th>Evidence</th></tr></thead><tbody>{% for task in processed %}{% for aspect in task.aspects %}<tr><td>{{ task.processed_order }}</td><td><strong>{{ aspect.feature }}</strong></td><td><span class="sentiment {{ aspect.sentiment }}">{{ aspect.sentiment }}</span></td><td>{{ '%.0f'|format(aspect.confidence * 100) }}%</td><td>{{ aspect.evidence }}</td></tr>{% endfor %}{% endfor %}</tbody></table></div></div>
+<div class="panel"><div class="section-heading"><div><h2>OS review-processing order</h2><p class="muted">Priority scheduling with aging is retained for the PBL operating-systems component.</p></div></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Source</th><th>Overall review sentiment</th><th>Review</th></tr></thead><tbody>{% for task in processed %}<tr><td>{{ task.processed_order }}</td><td>{{ task.row.source_name }}</td><td><span class="sentiment {{ task.label }}">{{ task.label }}</span></td><td>{{ task.row.review_text }}</td></tr>{% endfor %}</tbody></table></div></div>
+<script>
+const featureData = {{ features|tojson }};
+new Chart(document.getElementById('sentimentChart'), {
+ type:'bar',
+ data:{labels:featureData.map(x=>x.feature),datasets:[
+  {label:'Positive reviews',data:featureData.map(x=>x.positive),backgroundColor:'#22a06b',borderRadius:6},
+  {label:'Negative reviews',data:featureData.map(x=>x.negative),backgroundColor:'#e05260',borderRadius:6},
+  {label:'Neutral reviews',data:featureData.map(x=>x.neutral),backgroundColor:'#9aa4b2',borderRadius:6}
+ ]},
+ options:{responsive:true,maintainAspectRatio:false,scales:{x:{title:{display:true,text:'Major product features'},grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},title:{display:true,text:'Review count'}}},plugins:{legend:{position:'bottom'}}}
+});
+</script>
+{% endblock %}

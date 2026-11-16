@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block title %}Product Analyser | AI Business Analyst{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">SENTIMENT INTELLIGENCE</p><h1>Product analyser</h1><p class="muted">Analyse products from any supported category using Amazon product search, a direct product URL, or your own review CSV.</p></div>
+<div class="panel selector-panel">
+  <div class="panel-title"><div class="feature-icon blue">⌕</div><div><h2>1. Find a product</h2><p class="muted">Search by product name. Product discovery requires a configured Apify search Actor.</p></div></div>
+  <form method="post" action="{{ url_for('product_search') }}" class="selector-form">
+    <div class="field"><label>Product name</label><input name="search_term" placeholder="e.g. Samsung Galaxy S26" required></div>
+    <div class="field"><label>Review source</label><input value="Amazon India" readonly><input type="hidden" name="source" value="Amazon"></div>
+    <button class="btn primary" type="submit">Search products →</button>
+  </form>
+  {% if search_results %}<h3>Search results ({{ search_source }})</h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Rating</th><th>Action</th></tr></thead><tbody>
+  {% for item in search_results %}<tr><td>{{ item.title }}</td><td>{{ item.price or '—' }}</td><td>{{ item.rating or '—' }}</td><td><form method="post" action="{{ url_for('extract_search_result') }}"><input type="hidden" name="result_index" value="{{ loop.index0 }}"><label>Company <input name="company_name" placeholder="Brand"></label> <label>Category <input name="category_name" value="Other"></label> <button class="btn secondary" type="submit">Select & analyse</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+</div>
+<div class="panel selector-panel"><div class="panel-title"><div class="feature-icon blue">↗</div><div><h2>2. Or use a direct product URL</h2><p class="muted">Use this when you already have the product page link.</p></div></div>
+<form method="post" action="{{ url_for('extract_url') }}" class="selector-form">
+  <div class="field"><label>Product name</label><input name="product_name" placeholder="e.g. Galaxy S26 256GB" required></div>
+  <div class="field"><label>Company / brand</label><input name="company_name" placeholder="e.g. Samsung"></div>
+  <div class="field"><label>Category</label><input name="category_name" placeholder="e.g. Electronics" value="Other"></div>
+  <div class="field"><label>Source</label><input value="Amazon India" readonly><input type="hidden" name="source" value="Amazon"></div>
+  <div class="field" style="grid-column:1/-1"><label>Product URL</label><input type="url" name="product_url" placeholder="https://..." required></div>
+  <button class="btn primary" type="submit">Extract reviews & analyse →</button>
+</form></div>
+<div class="panel selector-panel"><div class="panel-title"><div class="feature-icon blue">⇧</div><div><h2>3. Or upload review data</h2><p class="muted">CSV columns supported: review_text (or review/text), rating (or stars), reviewer_name, review_date, review_id.</p></div></div>
+<form method="post" action="{{ url_for('upload_reviews') }}" enctype="multipart/form-data" class="selector-form">
+  <div class="field"><label>Product name</label><input name="product_name" placeholder="Product name" required></div>
+  <div class="field"><label>Company / brand</label><input name="company_name" placeholder="Company name"></div>
+  <div class="field"><label>Category</label><input name="category_name" value="Other"></div>
+  <div class="field"><label>CSV file (max 8 MB)</label><input type="file" name="reviews_file" accept=".csv" required></div>
+  <button class="btn primary" type="submit">Upload & analyse →</button>
+</form></div>
+<div class="panel selector-panel"><div class="panel-title"><div class="feature-icon blue">▣</div><div><h2>4. Analyse a product already in the database</h2><p class="muted">This includes products previously imported into your database.</p></div></div>
+<form method="get" class="selector-form"><div class="field"><label>Product category</label><select name="category_id" onchange="this.form.submit()"><option value="">Choose category</option>{% for c in categories %}<option value="{{ c.category_id }}" {% if category_id==c.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="field"><label>Product</label><select name="product_id" {% if not product_list %}disabled{% endif %}><option value="">Choose product</option>{% for p in product_list %}<option value="{{ p.product_id }}" {% if selected_product and selected_product.product_id==p.product_id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div><button class="btn secondary" type="submit">Load product</button></form>
+{% if selected_product %}<div class="selected-product"><div class="product-symbol">▣</div><div><span class="pill">{{ selected_product.category_name }}</span><h3>{{ selected_product.name }}</h3><p>{{ selected_product.description }}</p></div></div><form method="post" action="{{ url_for('analyser', category_id=selected_product.category_id, product_id=selected_product.product_id) }}"><input type="hidden" name="category_id" value="{{ selected_product.category_id }}"><input type="hidden" name="product_id" value="{{ selected_product.product_id }}"><input type="hidden" name="action" value="analyse_existing"><button class="btn primary" type="submit">Run analysis →</button></form>{% endif %}
+</div>
+<div class="info-note"><span>ⓘ</span><p><strong>Note:</strong> Apify product search and review extraction require separate compatible Actors and their input schemas. Configure the Actor IDs and JSON input templates in your local <code>.env</code>. CSV upload and analysis of stored reviews work without Apify.</p></div>
+{% endblock %}

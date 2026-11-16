@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Business Analyst{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+{% if session.get('user_id') %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">✦</span> AI Business Analyst</a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Home</a>
+    <a href="{{ url_for('analyser') }}">Product Analyser</a>
+    <a href="{{ url_for('reviews') }}">Reviews</a>
+    <a href="{{ url_for('history') }}">History & Profile</a>
+    <a class="nav-logout" href="{{ url_for('logout') }}">Log out</a>
+  </nav>
+</header>
+{% endif %}
+<main class="{% if session.get('user_id') %}page{% else %}auth-page{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-wrap">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">AI Business Analyst <span>•</span> PBL Demo Project</footer>
+</body>
+</html>
